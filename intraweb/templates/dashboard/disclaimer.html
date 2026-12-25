@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Intranet Portal - Disclaimer{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Breadcrumbs -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Disclaimer</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="card portal-card border-0 p-4 p-md-5 shadow-sm" style="border-radius: var(--radius-lg);">
+        
+        <!-- Header -->
+        <div class="d-flex align-items-center gap-3 border-bottom pb-4 mb-4">
+            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; flex-shrink: 0; background-color: var(--primary-light);">
+                <i class="fa-solid fa-shield-halved fs-4 text-primary"></i>
+            </div>
+            <div>
+                <h2 class="mb-0 fw-bold text-primary" style="font-family: system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.01em;">Intranet Portal Disclaimer</h2>
+                <p class="text-muted mb-0" style="font-size: 0.85rem;">Internal Enterprise Intranet Portal</p>
+            </div>
+        </div>
+
+        <!-- Warning Alert -->
+        <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-3 p-3 mb-4" style="background-color: #fff9e6; color: #8a6d3b; border-radius: var(--radius-md);">
+            <i class="fa-solid fa-circle-exclamation fs-5 mt-0-5 text-warning" style="flex-shrink: 0;"></i>
+            <div style="font-size: 0.85rem; line-height: 1.6;">
+                <strong>Internal and Confidential Use Only:</strong> This Intranet portal is hosted exclusively for the internal administrative use of employees, contractors, and authorized personnel of the organization. Unauthorized access, dissemination, or reproduction of any content, circular, or document from this portal is strictly prohibited and subject to administrative action.
+            </div>
+        </div>
+
+        <!-- Disclaimer Text Sections -->
+        <div class="disclaimer-sections text-secondary" style="font-size: 0.9rem; line-height: 1.7; font-family: system-ui, sans-serif;">
+            
+            <div class="mb-4">
+                <h5 class="fw-bold text-primary mb-2" style="font-size: 1.05rem;"><i class="fa-solid fa-circle-check me-2 text-primary"></i>1. Accuracy of Information</h5>
+                <p class="ps-4">
+                    The information, notices, circulars, forms, policies, and resources uploaded to this portal are provided for general reference and convenience of employees. While we endeavor to keep the content accurate and up to date, the organization makes no warranties or representations of any kind, express or implied, about the completeness, accuracy, reliability, or suitability of the information. Any reliance placed on such information is strictly at your own discretion.
+                </p>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold text-primary mb-2" style="font-size: 1.05rem;"><i class="fa-solid fa-file-signature me-2 text-primary"></i>2. Official Status & Discrepancies</h5>
+                <p class="ps-4">
+                    In the event of any conflict or discrepancy between the electronic documents published on this Intranet portal and the physical, officially signed, and issued hard-copy versions of circulars, guidelines, policies, or orders, the official hard-copy documents preserved in respective departmental files shall prevail.
+                </p>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold text-primary mb-2" style="font-size: 1.05rem;"><i class="fa-solid fa-arrow-up-right-from-square me-2 text-primary"></i>3. External References & Links</h5>
+                <p class="ps-4">
+                    This portal may contain links to external enterprise systems or websites (e.g., corporate portal, HR self-service system, document management tools) for ease of navigation. The organization does not guarantee the availability, speed, or accuracy of services hosted on external networks, and the inclusion of these links does not imply endorsement of external content.
+                </p>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold text-primary mb-2" style="font-size: 1.05rem;"><i class="fa-solid fa-triangle-exclamation me-2 text-primary"></i>4. Liability & Support</h5>
+                <p class="ps-4">
+                    The organization, its affiliates, and system administrators shall not be liable for any loss, damage, or disruption, including but not limited to direct, indirect, or consequential loss, arising from technical downtime, database unavailability, or data transmission errors.
+                </p>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold text-primary mb-2" style="font-size: 1.05rem;"><i class="fa-solid fa-keyboard me-2 text-primary"></i>5. Typographical & Operational Errors</h5>
+                <p class="ps-4">
+                    Inadvertent typographical errors or omissions may occur in notices, circulars, or data fields. Users are requested to report any such inconsistencies to the IT Department / Portal Administrator for rectification.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Footer Button -->
+        <div class="d-flex justify-content-center mt-5 pt-3 border-top">
+            <a href="{% url 'dashboard:home' %}" class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2" style="border-radius: var(--radius-md); font-weight: 600;">
+                <i class="fa-solid fa-house"></i> Return to Intranet Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

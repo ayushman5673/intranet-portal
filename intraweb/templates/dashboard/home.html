@@ -1,0 +1,821 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Intranet Portal{% endblock %}
+
+{% block content %}
+<!-- Top Purple Featured Notice Bar (Only shown when an active unexpired notice is pinned) -->
+{% if pinned_notices %}
+    {% with notice=pinned_notices|first %}
+    <div class="featured-bar mb-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+            <i class="fa-solid fa-folder-open fs-4"></i>
+            <span class="fw-bold" style="font-size: 0.95rem; font-family: system-ui, sans-serif;">{{ notice.title|upper }}</span>
+        </div>
+        {% if notice.file %}
+            <a href="{% url 'dashboard:download_resource' notice.id %}?type=notice" class="btn-download" target="_blank">View / Download</a>
+        {% else %}
+            <a href="{% url 'dashboard:notice_detail' notice.id %}" class="btn-download">View Details</a>
+        {% endif %}
+    </div>
+    {% endwith %}
+{% endif %}
+
+<!-- Categories Main Grid Section (Visible by default) -->
+<div id="grid-container">
+    {% if categories %}
+        {% for cat in categories %}
+        <div class="grid-col">
+            <div class="portal-card shadow-sm">
+                <!-- Card Header -->
+                <div class="card-title-wrapper">
+                    <div class="card-icon">
+                        {% if cat.slug == 'policies-schemes' %}
+                            <i class="fa-solid fa-book-open icon-policies"></i>
+                        {% elif cat.slug == 'employment-promotions' %}
+                            <i class="fa-solid fa-user-tie icon-employment"></i>
+                        {% elif cat.slug == 'forms' %}
+                            <i class="fa-solid fa-file-signature icon-forms"></i>
+                        {% elif cat.slug == 'rules-circulars' %}
+                            <i class="fa-solid fa-scale-balanced icon-rules"></i>
+                        {% elif cat.slug == 'guidelines' or cat.slug == 'guideline' %}
+                            <i class="fa-solid fa-clipboard-list icon-guidelines"></i>
+                        {% elif cat.slug == 'documents' %}
+                            <i class="fa-solid fa-folder-open icon-documents"></i>
+                        {% elif cat.slug == 'downloads' %}
+                            <i class="fa-solid fa-circle-down icon-downloads"></i>
+                        {% elif cat.slug == 'miscellaneous-information' %}
+                            <i class="fa-solid fa-circle-info icon-miscellaneous"></i>
+                        {% elif cat.slug == 'ict-forms-and-documents' %}
+                            <i class="fa-solid fa-desktop icon-ict"></i>
+                        {% else %}
+                            <i class="fa-solid fa-file-lines text-muted"></i>
+                        {% endif %}
+                    </div>
+                    <h2 class="card-title">{{ cat.name }}</h2>
+                </div>
+                
+                <!-- Card Body (Links separated by pipes) -->
+                <div class="card-links-text mb-3">
+                    {% for res in cat.resources.all %}
+                        {% if res.is_page %}
+                            <a href="#" class="guideline-trigger text-decoration-none" data-category-slug="{{ cat.slug }}" data-resource-id="{{ res.id }}" title="{{ res.description|default:res.title }}"><i class="fa-solid fa-folder me-1 text-warning"></i>{% if res.show_new_badge %}<span class="badge bg-danger me-1 fs-9" style="font-size: 0.65rem;">NEW</span>{% endif %}{{ res.title }}</a>{% if not forloop.last %} | {% endif %}
+                        {% elif res.file_secondary %}
+                            <span>{% if res.show_new_badge %}<span class="badge bg-danger me-1 fs-9" style="font-size: 0.65rem;">NEW</span>{% endif %}{{ res.title }} (</span>
+                            <a href="{% url 'dashboard:download_resource' res.id %}?file=primary" target="_blank" title="{{ res.description|default:res.title }}">{{ res.file_primary_label }}</a> | 
+                            <a href="{% url 'dashboard:download_resource' res.id %}?file=secondary" target="_blank" title="{{ res.description|default:res.title }}">{{ res.file_secondary_label }}</a>
+                            <span>)</span>{% if not forloop.last %} | {% endif %}
+                        {% else %}
+                            <a href="{% url 'dashboard:download_resource' res.id %}?file=primary" target="_blank" title="{{ res.description|default:res.title }}">{% if res.show_new_badge %}<span class="badge bg-danger me-1 fs-9" style="font-size: 0.65rem;">NEW</span>{% endif %}{{ res.title }}</a>{% if not forloop.last %} | {% endif %}
+                        {% endif %}
+                    {% empty %}
+                        <span class="text-muted" style="font-style: italic; font-size: 0.8rem;">No documents uploaded.</span>
+                    {% endfor %}
+                </div>
+                
+                <!-- View More Trigger Link (SPA target) -->
+                <a href="{% url 'dashboard:resource_list' %}?category={{ cat.slug }}" class="view-more-link mt-auto view-more-trigger" data-target="detail-{{ cat.slug }}">
+                    View More <i class="fa-solid fa-arrow-right-long" style="font-size: 0.7rem;"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- Static Fallback Grid structure if database categories are empty -->
+        <div class="grid-col">
+            <div class="portal-card shadow-sm">
+                <div class="card-title-wrapper">
+                    <i class="fa-solid fa-book-open icon-policies card-icon"></i>
+                    <h2 class="card-title">Policies & Schemes</h2>
+                </div>
+                <div class="card-links-text mb-3">
+                    <a href="#">Corporate Management Policy</a> | <a href="#">Anti-Bribery & Compliance Policy</a> | <a href="#">Code of Business Conduct and Ethics</a> | <a href="#">Whistleblower Policy</a> | <a href="#">Enterprise Risk Management Plan</a> | <a href="#">Internal Operating Procedures</a> | <a href="#">Vendor & Legal Engagement Policy</a>
+                </div>
+                <a href="#" class="view-more-link mt-auto">View More <i class="fa-solid fa-arrow-right-long" style="font-size:0.7rem;"></i></a>
+            </div>
+        </div>
+        
+        <div class="grid-col">
+            <div class="portal-card shadow-sm">
+                <div class="card-title-wrapper">
+                    <i class="fa-solid fa-user-tie icon-employment card-icon"></i>
+                    <h2 class="card-title">Employment & Promotions</h2>
+                </div>
+                <div class="card-links-text mb-3">
+                    <a href="#">Annual Staff Directory & Grade List (2026)</a> | <a href="#">Office Order - Internal Transfer & Posting</a> | <a href="#">Internal Assessment - Provisional Results</a> | <a href="#">Departmental Assessment - Sample Paper</a>
+                </div>
+                <a href="#" class="view-more-link mt-auto">View More <i class="fa-solid fa-arrow-right-long" style="font-size:0.7rem;"></i></a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Category Detail Tables (Shown dynamically in place of the grid) -->
+{% if categories %}
+    {% for cat in categories %}
+    <div id="detail-{{ cat.slug }}" class="category-detail-container" style="display: none;">
+        <div class="card portal-card p-4 shadow-sm border-0 mb-4">
+            <!-- Detail Header -->
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fs-4">
+                        {% if cat.slug == 'policies-schemes' %}
+                            <i class="fa-solid fa-book-open icon-policies"></i>
+                        {% elif cat.slug == 'employment-promotions' %}
+                            <i class="fa-solid fa-user-tie icon-employment"></i>
+                        {% elif cat.slug == 'forms' %}
+                            <i class="fa-solid fa-file-signature icon-forms"></i>
+                        {% elif cat.slug == 'rules-circulars' %}
+                            <i class="fa-solid fa-scale-balanced icon-rules"></i>
+                        {% elif cat.slug == 'guidelines' or cat.slug == 'guideline' %}
+                            <i class="fa-solid fa-clipboard-list icon-guidelines"></i>
+                        {% elif cat.slug == 'documents' %}
+                            <i class="fa-solid fa-folder-open icon-documents"></i>
+                        {% elif cat.slug == 'downloads' %}
+                            <i class="fa-solid fa-circle-down icon-downloads"></i>
+                        {% elif cat.slug == 'miscellaneous-information' %}
+                            <i class="fa-solid fa-circle-info icon-miscellaneous"></i>
+                        {% elif cat.slug == 'ict-forms-and-documents' %}
+                            <i class="fa-solid fa-desktop icon-ict"></i>
+                        {% else %}
+                            <i class="fa-solid fa-file-lines text-muted"></i>
+                        {% endif %}
+                    </span>
+                    <h3 class="fw-bold mb-0 text-primary fs-5">{{ cat.name }}</h3>
+                </div>
+                <button class="btn btn-primary btn-sm px-2 back-to-grid-btn" style="background-color: var(--primary); border: none; font-size: 0.8rem; border-radius: 4px;">
+                    <i class="fa-solid fa-arrow-left me-1"></i> <span class="d-none d-sm-inline">Back to Portal</span><span class="d-inline d-sm-none">Back</span>
+                </button>
+            </div>
+            
+            <!-- Document List Table -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle resource-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600;">Document Title</th>
+                            <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600; width: 180px;">Published Date</th>
+                            <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600; width: 220px;" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in cat.resources.all %}
+                        <tr class="resource-item-row" data-id="{{ res.id }}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-light rounded p-2 text-primary d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: var(--primary-light) !important;">
+                                        {% if res.is_page %}
+                                            <i class="fa-solid fa-folder fs-5 text-warning"></i>
+                                        {% elif res.url %}
+                                            <i class="fa-solid fa-globe fs-5 text-info"></i>
+                                        {% elif res.file_extension == 'pdf' %}
+                                            <i class="fa-solid fa-file-pdf fs-5 text-danger"></i>
+                                        {% elif res.file_extension == 'doc' or res.file_extension == 'docx' %}
+                                            <i class="fa-solid fa-file-word fs-5 text-primary"></i>
+                                        {% elif res.file_extension == 'xls' or res.file_extension == 'xlsx' %}
+                                            <i class="fa-solid fa-file-excel fs-5 text-success"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-file-lines fs-5"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <span class="fw-bold text-primary d-block resource-title" style="font-size: 0.85rem;">
+                                            {% if res.show_new_badge %}
+                                                <span class="badge bg-danger me-1" style="font-size: 0.65rem;">NEW</span>
+                                            {% endif %}
+                                            {{ res.title }}
+                                        </span>
+                                        {% if res.description %}
+                                            <small class="text-muted resource-desc" style="font-size:0.75rem;">{{ res.description }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="text-muted" style="font-size:0.8rem;">{{ res.publish_date|date:"d-M-Y"|default:"N/A" }}</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if res.is_page %}
+                                        <button class="btn btn-sm btn-primary py-1 px-3 toggle-sub-docs-btn" data-resource-id="{{ res.id }}" style="font-size:0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-folder-open"></i> View Documents (<span class="sub-docs-count">{{ res.sub_resources.count }}</span>) <i class="fa-solid fa-chevron-down ms-1 transition-transform"></i>
+                                        </button>
+                                    {% elif res.url %}
+                                        <a href="{% url 'dashboard:download_resource' res.id %}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size:0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+                                        </a>
+                                    {% elif res.file_secondary %}
+                                        <a href="{% url 'dashboard:download_resource' res.id %}?file=primary" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size:0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-folder-open"></i> {{ res.file_primary_label }}
+                                        </a>
+                                        <a href="{% url 'dashboard:download_resource' res.id %}?file=secondary" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size:0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-folder-open"></i> {{ res.file_secondary_label }}
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'dashboard:download_resource' res.id %}?file=primary" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size:0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-folder-open"></i> Open
+                                        </a>
+                                    {% endif %}
+                                    {% if user.is_authenticated and user.is_staff %}
+                                        <button class="btn btn-sm btn-outline-warning py-1 px-2 archive-btn" data-url="{% url 'dashboard:archive_resource' res.id %}" style="font-size:0.75rem; border-radius: 4px;" title="Archive File">
+                                            <i class="fa-solid fa-box-archive"></i> Archive
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% if res.is_page %}
+                        <tr class="sub-resources-row" id="sub-resources-{{ res.id }}" style="display: none; background-color: rgba(0,0,0,0.01);">
+                            <td colspan="3" class="ps-5 pe-3 py-3">
+                                <div class="border rounded bg-white p-3 shadow-sm">
+                                    <h6 class="fw-bold text-primary mb-3" style="font-size: 0.85rem;"><i class="fa-solid fa-file-lines me-2"></i>Documents under {{ res.title }}</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.8rem;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="font-weight: 600; background-color: #f8f9fa;">Document Title</th>
+                                                    <th style="font-weight: 600; width: 150px; background-color: #f8f9fa;">Published Date</th>
+                                                    <th style="font-weight: 600; width: 180px; background-color: #f8f9fa;" class="text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for sub in res.sub_resources.all %}
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="text-primary">
+                                                                {% if sub.is_page %}
+                                                                    <i class="fa-solid fa-folder fs-5 text-warning"></i>
+                                                                {% elif sub.url %}
+                                                                    <i class="fa-solid fa-globe text-info"></i>
+                                                                {% elif sub.file_extension == 'pdf' %}
+                                                                    <i class="fa-solid fa-file-pdf text-danger"></i>
+                                                                {% elif sub.file_extension == 'doc' or sub.file_extension == 'docx' %}
+                                                                    <i class="fa-solid fa-file-word text-primary"></i>
+                                                                {% elif sub.file_extension == 'xls' or sub.file_extension == 'xlsx' %}
+                                                                    <i class="fa-solid fa-file-excel text-success"></i>
+                                                                {% else %}
+                                                                    <i class="fa-solid fa-file-lines"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                            <div>
+                                                                <span class="fw-bold text-primary">
+                                                                    {% if sub.show_new_badge %}
+                                                                        <span class="badge bg-danger me-1" style="font-size: 0.65rem;">NEW</span>
+                                                                    {% endif %}
+                                                                    {{ sub.title }}
+                                                                </span>
+                                                                {% if sub.description %}
+                                                                    <small class="text-muted d-block" style="font-size: 0.7rem;">{{ sub.description }}</small>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="text-muted">{{ sub.publish_date|date:"d-M-Y"|default:"N/A" }}</span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <div class="d-flex justify-content-end gap-1">
+                                                            {% if sub.is_page %}
+                                                                <button class="btn btn-xs btn-primary py-0-5 px-2 toggle-sub-sub-docs-btn" data-sub-resource-id="{{ sub.id }}" style="font-size: 0.7rem; border-radius: 3px;">
+                                                                    <i class="fa-solid fa-folder-open"></i> View Documents (<span class="sub-sub-docs-count">{{ sub.sub_resources.count }}</span>) <i class="fa-solid fa-chevron-down ms-1 transition-transform"></i>
+                                                                </button>
+                                                            {% elif sub.url %}
+                                                                <a href="{% url 'dashboard:download_resource' sub.id %}" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-2" style="font-size: 0.7rem; border-radius: 3px;">
+                                                                    Open Link
+                                                                </a>
+                                                            {% elif sub.file_secondary %}
+                                                                <a href="{% url 'dashboard:download_resource' sub.id %}?file=primary" target="_blank" class="btn btn-xs btn-primary py-0-5 px-2" style="font-size: 0.7rem; border-radius: 3px;">
+                                                                    {{ sub.file_primary_label }}
+                                                                </a>
+                                                                <a href="{% url 'dashboard:download_resource' sub.id %}?file=secondary" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-2" style="font-size: 0.7rem; border-radius: 3px;">
+                                                                    {{ sub.file_secondary_label }}
+                                                                </a>
+                                                            {% else %}
+                                                                <a href="{% url 'dashboard:download_resource' sub.id %}?file=primary" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-2" style="font-size: 0.7rem; border-radius: 3px;">
+                                                                    Open
+                                                                </a>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% if sub.is_page %}
+                                                <tr class="sub-sub-resources-row" id="sub-sub-resources-{{ sub.id }}" style="display: none; background-color: rgba(0,0,0,0.015);">
+                                                    <td colspan="3" class="ps-5 pe-3 py-2">
+                                                        <div class="border rounded bg-white p-2 shadow-xs">
+                                                            <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.8rem;"><i class="fa-solid fa-file-lines me-1"></i>Documents under {{ sub.title }}</h6>
+                                                            <div class="table-responsive">
+                                                                <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.75rem;">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th style="font-weight: 600; background-color: #f8f9fa;">Document Title</th>
+                                                                            <th style="font-weight: 600; width: 120px; background-color: #f8f9fa;">Published Date</th>
+                                                                            <th style="font-weight: 600; width: 150px; background-color: #f8f9fa;" class="text-end">Actions</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        {% for subsub in sub.sub_resources.all %}
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="d-flex align-items-center gap-2">
+                                                                                    <div class="text-primary">
+                                                                                        {% if subsub.url %}
+                                                                                            <i class="fa-solid fa-globe text-info"></i>
+                                                                                        {% elif subsub.file_extension == 'pdf' %}
+                                                                                            <i class="fa-solid fa-file-pdf text-danger"></i>
+                                                                                        {% elif subsub.file_extension == 'doc' or subsub.file_extension == 'docx' %}
+                                                                                            <i class="fa-solid fa-file-word text-primary"></i>
+                                                                                        {% elif subsub.file_extension == 'xls' or subsub.file_extension == 'xlsx' %}
+                                                                                            <i class="fa-solid fa-file-excel text-success"></i>
+                                                                                        {% else %}
+                                                                                            <i class="fa-solid fa-file-lines"></i>
+                                                                                        {% endif %}
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <span class="fw-bold text-primary">{{ subsub.title }}</span>
+                                                                                        {% if subsub.show_new_badge %}
+                                                                                            <span class="badge bg-danger ms-1" style="font-size: 0.6rem;">NEW</span>
+                                                                                        {% endif %}
+                                                                                        {% if subsub.description %}
+                                                                                            <small class="text-muted d-block" style="font-size: 0.65rem;">{{ subsub.description }}</small>
+                                                                                        {% endif %}
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <span class="text-muted">{{ subsub.publish_date|date:"d-M-Y"|default:"N/A" }}</span>
+                                                                            </td>
+                                                                            <td class="text-end">
+                                                                                <div class="d-flex justify-content-end gap-1">
+                                                                                    {% if subsub.url %}
+                                                                                        <a href="{% url 'dashboard:download_resource' subsub.id %}" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-2" style="font-size: 0.65rem; border-radius: 3px;">
+                                                                                            Open Link
+                                                                                        </a>
+                                                                                    {% elif subsub.file_secondary %}
+                                                                                        <a href="{% url 'dashboard:download_resource' subsub.id %}?file=primary" target="_blank" class="btn btn-xs btn-primary py-0-5 px-1-5" style="font-size: 0.65rem; border-radius: 3px;">
+                                                                                            {{ subsub.file_primary_label }}
+                                                                                        </a>
+                                                                                        <a href="{% url 'dashboard:download_resource' subsub.id %}?file=secondary" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-1-5" style="font-size: 0.65rem; border-radius: 3px;">
+                                                                                            {{ subsub.file_secondary_label }}
+                                                                                        </a>
+                                                                                    {% else %}
+                                                                                        <a href="{% url 'dashboard:download_resource' subsub.id %}?file=primary" target="_blank" class="btn btn-xs btn-outline-primary py-0-5 px-2" style="font-size: 0.65rem; border-radius: 3px;">
+                                                                                            Open
+                                                                                        </a>
+                                                                                    {% endif %}
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                        {% empty %}
+                                                                        <tr>
+                                                                            <td colspan="3" class="text-center py-2 text-muted" style="font-size: 0.7rem;">No sub-documents found.</td>
+                                                                        </tr>
+                                                                        {% endfor %}
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endif %}
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="3" class="text-center py-3 text-muted" style="font-size: 0.75rem;">No sub-documents uploaded yet.</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted fs-7">No documents uploaded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const gridContainer = document.getElementById('grid-container');
+    const viewMoreTriggers = document.querySelectorAll('.view-more-trigger');
+    const backToGridBtns = document.querySelectorAll('.back-to-grid-btn');
+    const detailContainers = document.querySelectorAll('.category-detail-container');
+
+    // Restore state from URL Hash on page load / refresh
+    const currentHash = window.location.hash;
+    if (currentHash && currentHash.startsWith('#detail-')) {
+        const targetContainer = document.querySelector(currentHash);
+        if (targetContainer) {
+            // Hide grid
+            gridContainer.style.display = 'none';
+            gridContainer.classList.remove('fade-in');
+            
+            // Hide any open detail containers first
+            detailContainers.forEach(container => {
+                container.style.display = 'none';
+                container.classList.remove('fade-in');
+            });
+            
+            // Show target container
+            targetContainer.style.display = 'block';
+            targetContainer.classList.add('fade-in');
+            
+            // Setup pagination
+            setupPagination(targetContainer, 10);
+            
+            // Restore expanded folders from sessionStorage
+            setTimeout(() => {
+                // For 2nd level folders
+                document.querySelectorAll('.toggle-sub-docs-btn').forEach(btn => {
+                    const resourceId = btn.getAttribute('data-resource-id');
+                    if (sessionStorage.getItem('expanded-sub-' + resourceId) === 'true') {
+                        btn.click();
+                    }
+                });
+                
+                // For 3rd level subfolders
+                document.querySelectorAll('.toggle-sub-sub-docs-btn').forEach(btn => {
+                    const subResourceId = btn.getAttribute('data-sub-resource-id');
+                    if (sessionStorage.getItem('expanded-sub-sub-' + subResourceId) === 'true') {
+                        btn.click();
+                    }
+                });
+            }, 250);
+        }
+    }
+
+    viewMoreTriggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = trigger.getAttribute('data-target');
+            const targetContainer = document.getElementById(targetId);
+
+            if (targetContainer) {
+                // Hide grid
+                gridContainer.style.display = 'none';
+                gridContainer.classList.remove('fade-in');
+                
+                // Hide any open detail containers first
+                detailContainers.forEach(container => {
+                    container.style.display = 'none';
+                    container.classList.remove('fade-in');
+                });
+                
+                // Show target container
+                targetContainer.style.display = 'block';
+                targetContainer.classList.add('fade-in');
+                
+                // Set hash
+                window.location.hash = targetId;
+
+                // Setup pagination with default page size of 10
+                setupPagination(targetContainer, 10);
+                
+                // Scroll to top of content area smoothly
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    });
+
+    backToGridBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const container = btn.closest('.category-detail-container');
+            if (container) {
+                // 1. Check for open 3rd level subfolders (sub-sub-resources-row)
+                const openSubSubRows = Array.from(container.querySelectorAll('.sub-sub-resources-row')).filter(
+                    row => row.style.display !== 'none'
+                );
+                
+                if (openSubSubRows.length > 0) {
+                    // Close the last opened 3rd-level row
+                    const targetRow = openSubSubRows[openSubSubRows.length - 1];
+                    targetRow.style.display = 'none';
+                    
+                    // Reset chevron on toggle button
+                    const subResId = targetRow.id.replace('sub-sub-resources-', '');
+                    const toggleBtn = container.querySelector(`.toggle-sub-sub-docs-btn[data-sub-resource-id="${subResId}"]`);
+                    if (toggleBtn) {
+                        const chevron = toggleBtn.querySelector('.fa-chevron-up');
+                        if (chevron) {
+                            chevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        }
+                    }
+                    return; // Stop here, do not go back to home or level 1
+                }
+                
+                // 2. Check for open 2nd level folders (sub-resources-row)
+                const openSubRows = Array.from(container.querySelectorAll('.sub-resources-row')).filter(
+                    row => row.style.display !== 'none'
+                );
+                
+                if (openSubRows.length > 0) {
+                    // Close the last opened 2nd-level row
+                    const targetRow = openSubRows[openSubRows.length - 1];
+                    targetRow.style.display = 'none';
+                    
+                    // Reset chevron on toggle button
+                    const resId = targetRow.id.replace('sub-resources-', '');
+                    const toggleBtn = container.querySelector(`.toggle-sub-docs-btn[data-resource-id="${resId}"]`);
+                    if (toggleBtn) {
+                        const chevron = toggleBtn.querySelector('.fa-chevron-up');
+                        if (chevron) {
+                            chevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        }
+                    }
+                    return; // Stop here, do not go back to home
+                }
+            }
+
+            // 3. Default behavior: Go back to homepage grid
+            // Hide all detail containers
+            detailContainers.forEach(c => {
+                c.style.display = 'none';
+                c.classList.remove('fade-in');
+            });
+            
+            // Show grid container
+            gridContainer.style.display = 'grid';
+            gridContainer.classList.add('fade-in');
+            
+            // Clear hash without reloading the page
+            history.pushState("", document.title, window.location.pathname + window.location.search);
+
+            // Clear expanded folder session states since we went back to home
+            const keysToRemove = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                if (key && key.startsWith('expanded-sub-')) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(k => sessionStorage.removeItem(k));
+
+            // Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    // Toggle sub-documents rows click handler
+    document.querySelectorAll('.toggle-sub-docs-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const resourceId = btn.getAttribute('data-resource-id');
+            const subRow = document.getElementById(`sub-resources-${resourceId}`);
+            const chevron = btn.querySelector('.fa-chevron-down') || btn.querySelector('.fa-chevron-up');
+            
+            if (subRow.style.display === 'none') {
+                subRow.style.display = 'table-row';
+                if (chevron) {
+                    chevron.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                }
+                sessionStorage.setItem('expanded-sub-' + resourceId, 'true');
+            } else {
+                subRow.style.display = 'none';
+                if (chevron) {
+                    chevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                }
+                sessionStorage.removeItem('expanded-sub-' + resourceId);
+            }
+        });
+    });
+
+    // Toggle sub-sub-documents rows click handler using event delegation
+    document.addEventListener('click', (e) => {
+        const subSubBtn = e.target.closest('.toggle-sub-sub-docs-btn');
+        if (subSubBtn) {
+            e.stopPropagation();
+            const subResourceId = subSubBtn.getAttribute('data-sub-resource-id');
+            const subSubRow = document.getElementById(`sub-sub-resources-${subResourceId}`);
+            const chevron = subSubBtn.querySelector('.fa-chevron-down') || subSubBtn.querySelector('.fa-chevron-up');
+            
+            if (subSubRow.style.display === 'none') {
+                subSubRow.style.display = 'table-row';
+                if (chevron) {
+                    chevron.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                }
+                sessionStorage.setItem('expanded-sub-sub-' + subResourceId, 'true');
+            } else {
+                subSubRow.style.display = 'none';
+                if (chevron) {
+                    chevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                }
+                sessionStorage.removeItem('expanded-sub-sub-' + subResourceId);
+            }
+        }
+    });
+
+    // Guideline trigger click handler on homepage cards
+    document.querySelectorAll('.guideline-trigger').forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const categorySlug = trigger.getAttribute('data-category-slug');
+            const resourceId = trigger.getAttribute('data-resource-id');
+            
+            // Trigger category view more
+            const viewMoreBtn = document.querySelector(`.view-more-trigger[data-target="detail-${categorySlug}"]`);
+            if (viewMoreBtn) {
+                viewMoreBtn.click();
+                
+                // Expand sub-resources and scroll to it
+                setTimeout(() => {
+                    const subRow = document.getElementById(`sub-resources-${resourceId}`);
+                    const toggleBtn = document.querySelector(`.toggle-sub-docs-btn[data-resource-id="${resourceId}"]`);
+                    if (subRow && subRow.style.display === 'none' && toggleBtn) {
+                        toggleBtn.click();
+                    }
+                    const parentRow = document.querySelector(`.resource-item-row[data-id="${resourceId}"]`);
+                    if (parentRow) {
+                        parentRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 150);
+            }
+        });
+    });
+
+    // Client-side pagination & archiving logic
+    function setupPagination(container, pageSize = 10) {
+        const rows = container.querySelectorAll('tbody tr.resource-item-row');
+        
+        // Remove existing pagination wrapper if any
+        let wrapper = container.querySelector('.pagination-wrapper');
+        if (wrapper) {
+            wrapper.remove();
+        }
+        
+        if (rows.length === 0) {
+            return;
+        }
+
+        const pageCount = Math.ceil(rows.length / pageSize);
+        
+        // Create pagination DOM elements
+        wrapper = document.createElement('div');
+        wrapper.className = 'pagination-wrapper d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top';
+        
+        const selectWrapper = document.createElement('div');
+        selectWrapper.className = 'd-flex align-items-center gap-2';
+        selectWrapper.style.fontSize = '0.8rem';
+        selectWrapper.style.color = 'var(--text-secondary)';
+        selectWrapper.innerHTML = `
+            <span>Show:</span>
+            <select class="form-select form-select-sm page-size-select" style="width: auto; font-size: 0.75rem; border-radius: 4px; padding: 0.25rem 1.5rem 0.25rem 0.5rem; height: auto;">
+                <option value="5" ${pageSize === 5 ? 'selected' : ''}>5</option>
+                <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
+                <option value="20" ${pageSize === 20 ? 'selected' : ''}>20</option>
+            </select>
+            <span>items per page</span>
+        `;
+        wrapper.appendChild(selectWrapper);
+        
+        const nav = document.createElement('nav');
+        const ul = document.createElement('ul');
+        ul.className = 'pagination pagination-sm mb-0';
+        nav.appendChild(ul);
+        wrapper.appendChild(nav);
+        
+        // Render rows for current page
+        function showPage(page) {
+            const start = (page - 1) * pageSize;
+            const end = page * pageSize;
+            
+            rows.forEach((row, index) => {
+                if (index >= start && index < end) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Update active state in pagination buttons
+            ul.querySelectorAll('.page-number-item').forEach((li) => {
+                const pageNum = parseInt(li.getAttribute('data-page'));
+                if (pageNum === page) {
+                    li.classList.add('active');
+                } else {
+                    li.classList.remove('active');
+                }
+            });
+        }
+        
+        let currentPage = 1;
+        
+        // Previous Button
+        const prevLi = document.createElement('li');
+        prevLi.className = 'page-item';
+        const prevA = document.createElement('a');
+        prevA.className = 'page-link';
+        prevA.href = '#';
+        prevA.innerHTML = '&laquo;';
+        prevA.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+        prevLi.appendChild(prevA);
+        ul.appendChild(prevLi);
+        
+        // Page Number Buttons
+        for (let i = 1; i <= pageCount; i++) {
+            const li = document.createElement('li');
+            li.className = 'page-item page-number-item';
+            li.setAttribute('data-page', i);
+            const a = document.createElement('a');
+            a.className = 'page-link';
+            a.href = '#';
+            a.textContent = i;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                currentPage = i;
+                showPage(currentPage);
+            });
+            li.appendChild(a);
+            ul.appendChild(li);
+        }
+        
+        // Next Button
+        const nextLi = document.createElement('li');
+        nextLi.className = 'page-item';
+        const nextA = document.createElement('a');
+        nextA.className = 'page-link';
+        nextA.href = '#';
+        nextA.innerHTML = '&raquo;';
+        nextA.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage < pageCount) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+        nextLi.appendChild(nextA);
+        ul.appendChild(nextLi);
+        
+        container.querySelector('.card').appendChild(wrapper);
+        
+        // Listen to change on page size selector
+        const select = selectWrapper.querySelector('.page-size-select');
+        select.addEventListener('change', () => {
+            const newSize = parseInt(select.value);
+            setupPagination(container, newSize);
+        });
+        
+        // Show page 1 initially
+        showPage(1);
+
+        // Bind Archive buttons inside the rows
+        rows.forEach(row => {
+            const archiveBtn = row.querySelector('.archive-btn');
+            if (archiveBtn && !archiveBtn.dataset.bound) {
+                archiveBtn.dataset.bound = "true";
+                archiveBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (confirm('Are you sure you want to archive this document?')) {
+                        const url = archiveBtn.getAttribute('data-url');
+                        fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}',
+                                'Content-Type': 'application/json'
+                            }
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                // Fade out and remove row
+                                row.style.transition = 'all 0.4s ease';
+                                row.style.opacity = '0';
+                                row.style.transform = 'translateX(20px)';
+                                setTimeout(() => {
+                                    row.remove();
+                                    // Recalculate pagination for the container
+                                    setupPagination(container, parseInt(select.value));
+                                    // Update total quick links display if needed
+                                }, 400);
+                            } else {
+                                alert('Failed to archive: ' + (data.error || 'Unknown error'));
+                            }
+                        })
+                        .catch(err => {
+                            console.error('Error archiving resource:', err);
+                            alert('An error occurred. Please try again.');
+                        });
+                    }
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

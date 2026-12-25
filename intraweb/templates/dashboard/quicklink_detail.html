@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ quicklink.title }} - Intranet Portal{% endblock %}
+
+{% block content %}
+<!-- Page Container -->
+<div class="category-detail-container">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size: 0.85rem;">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none text-primary"><i class="fa-solid fa-house me-1"></i>Home</a></li>
+            {% for p in parents %}
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:quicklink_detail' p.pk %}" class="text-decoration-none text-primary">{{ p.title }}</a></li>
+            {% endfor %}
+            <li class="breadcrumb-item active" aria-current="page">{{ quicklink.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="card portal-card p-4 shadow-sm border-0 mb-4">
+        <!-- Header Section -->
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-4 text-primary">
+                    <i class="fa-solid {{ quicklink.icon|default:'fa-folder-open' }}"></i>
+                </span>
+                <div>
+                    <h3 class="fw-bold mb-0 text-primary fs-5">{{ quicklink.title }}</h3>
+                    {% if quicklink.description %}
+                        <p class="text-muted mb-0 mt-1" style="font-size: 0.8rem;">{{ quicklink.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if quicklink.parent %}
+                <a href="{% url 'dashboard:quicklink_detail' quicklink.parent.pk %}" class="btn btn-primary btn-sm px-3 back-to-grid-btn" style="background-color: var(--primary); border: none; font-size: 0.8rem; border-radius: 4px;">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to {{ quicklink.parent.title }}
+                </a>
+            {% else %}
+                <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-sm px-3 back-to-grid-btn" style="background-color: var(--primary); border: none; font-size: 0.8rem; border-radius: 4px;">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Home
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- Document / Link List Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle resource-table mb-0" id="quicklinks-table">
+                <thead>
+                    <tr>
+                        <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600;">Title / Description</th>
+                        <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600; width: 180px;">Published Date</th>
+                        <th style="background-color: var(--primary-light); color: var(--primary); font-weight: 600; width: 220px;" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in sub_links %}
+                    <tr class="resource-item-row">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-light rounded p-2 text-primary d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: var(--primary-light) !important;">
+                                    {% if sub.is_page %}
+                                        <i class="fa-solid fa-folder fs-5 text-warning"></i>
+                                    {% elif sub.document %}
+                                        {% if sub.document.name|slice:"-4:" == '.pdf' %}
+                                            <i class="fa-solid fa-file-pdf fs-5 text-danger"></i>
+                                        {% elif sub.document.name|slice:"-5:" == '.docx' or sub.document.name|slice:"-4:" == '.doc' %}
+                                            <i class="fa-solid fa-file-word fs-5 text-primary"></i>
+                                        {% elif sub.document.name|slice:"-5:" == '.xlsx' or sub.document.name|slice:"-4:" == '.xls' %}
+                                            <i class="fa-solid fa-file-excel fs-5 text-success"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-file-lines fs-5"></i>
+                                        {% endif %}
+                                    {% else %}
+                                        <i class="fa-solid fa-globe fs-5 text-info"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <span class="fw-bold text-primary d-block resource-title" style="font-size: 0.85rem;">{{ sub.title }}</span>
+                                    {% if sub.description %}
+                                        <small class="text-muted resource-desc" style="font-size:0.75rem;">{{ sub.description }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted" style="font-size:0.8rem;">{{ sub.publish_date|date:"d-M-Y"|default:"N/A" }}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2 align-items-center">
+                                {% if sub.is_page %}
+                                    <a href="{{ sub.get_url }}" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size:0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-folder-open"></i> Open Page
+                                    </a>
+                                {% elif sub.document %}
+                                    <a href="{{ sub.document.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size:0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i> Download
+                                    </a>
+                                {% else %}
+                                    <a href="{{ sub.get_url }}" {% if sub.open_in_new_tab %}target="_blank"{% endif %} class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size:0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-muted fs-7">No documents or links uploaded.</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Client-side pagination logic
+    const container = document.querySelector('.category-detail-container');
+    setupPagination(container, 10);
+
+    function setupPagination(container, pageSize = 10) {
+        const rows = container.querySelectorAll('tbody tr.resource-item-row');
+        
+        // Remove existing pagination wrapper if any
+        let wrapper = container.querySelector('.pagination-wrapper');
+        if (wrapper) {
+            wrapper.remove();
+        }
+        
+        if (rows.length === 0) {
+            return;
+        }
+
+        const pageCount = Math.ceil(rows.length / pageSize);
+        
+        // Create pagination DOM elements
+        wrapper = document.createElement('div');
+        wrapper.className = 'pagination-wrapper d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top';
+        
+        const selectWrapper = document.createElement('div');
+        selectWrapper.className = 'd-flex align-items-center gap-2';
+        selectWrapper.style.fontSize = '0.8rem';
+        selectWrapper.style.color = 'var(--text-secondary)';
+        selectWrapper.innerHTML = `
+            <span>Show:</span>
+            <select class="form-select form-select-sm page-size-select" style="width: auto; font-size: 0.75rem; border-radius: 4px; padding: 0.25rem 1.5rem 0.25rem 0.5rem; height: auto;">
+                <option value="5" ${pageSize === 5 ? 'selected' : ''}>5</option>
+                <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
+                <option value="20" ${pageSize === 20 ? 'selected' : ''}>20</option>
+            </select>
+            <span>items per page</span>
+        `;
+        wrapper.appendChild(selectWrapper);
+        
+        const nav = document.createElement('nav');
+        const ul = document.createElement('ul');
+        ul.className = 'pagination pagination-sm mb-0';
+        nav.appendChild(ul);
+        wrapper.appendChild(nav);
+        
+        // Render rows for current page
+        function showPage(page) {
+            const start = (page - 1) * pageSize;
+            const end = page * pageSize;
+            
+            rows.forEach((row, index) => {
+                if (index >= start && index < end) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Update active state in pagination buttons
+            ul.querySelectorAll('.page-number-item').forEach((li) => {
+                const pageNum = parseInt(li.getAttribute('data-page'));
+                if (pageNum === page) {
+                    li.classList.add('active');
+                } else {
+                    li.classList.remove('active');
+                }
+            });
+        }
+        
+        let currentPage = 1;
+        
+        // Previous Button
+        const prevLi = document.createElement('li');
+        prevLi.className = 'page-item';
+        const prevA = document.createElement('a');
+        prevA.className = 'page-link';
+        prevA.href = '#';
+        prevA.innerHTML = '&laquo;';
+        prevA.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+        prevLi.appendChild(prevA);
+        ul.appendChild(prevLi);
+        
+        // Page Number Buttons
+        for (let i = 1; i <= pageCount; i++) {
+            const li = document.createElement('li');
+            li.className = 'page-item page-number-item';
+            li.setAttribute('data-page', i);
+            const a = document.createElement('a');
+            a.className = 'page-link';
+            a.href = '#';
+            a.textContent = i;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                currentPage = i;
+                showPage(currentPage);
+            });
+            li.appendChild(a);
+            ul.appendChild(li);
+        }
+        
+        // Next Button
+        const nextLi = document.createElement('li');
+        nextLi.className = 'page-item';
+        const nextA = document.createElement('a');
+        nextA.className = 'page-link';
+        nextA.href = '#';
+        nextA.innerHTML = '&raquo;';
+        nextA.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (currentPage < pageCount) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+        nextLi.appendChild(nextA);
+        ul.appendChild(nextLi);
+        
+        container.querySelector('.card').appendChild(wrapper);
+        
+        // Listen to change on page size selector
+        const select = selectWrapper.querySelector('.page-size-select');
+        select.addEventListener('change', () => {
+            const newSize = parseInt(select.value);
+            setupPagination(container, newSize);
+        });
+        
+        // Show page 1 initially
+        showPage(1);
+    }
+});
+</script>
+{% endblock %}
